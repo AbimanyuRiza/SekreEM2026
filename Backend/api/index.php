@@ -1,32 +1,5 @@
 <?php
 
-// Safe CORS allowlist for Vercel serverless entrypoint (Bearer token auth)
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$envOrigins = array_values(array_filter(array_map(
-    'trim',
-    explode(',', (string) (getenv('CORS_ALLOWED_ORIGINS') ?: 'http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173'))
-)));
-
-$isAllowedOrigin = $origin !== '' && (
-    in_array($origin, $envOrigins, true) ||
-    preg_match('#^https://[a-zA-Z0-9-]+\.vercel\.app$#', $origin) === 1 ||
-    preg_match('#^http://(localhost|127\.0\.0\.1)(:\d+)?$#', $origin) === 1
-);
-
-if ($isAllowedOrigin) {
-    header("Access-Control-Allow-Origin: $origin");
-    header('Vary: Origin');
-}
-header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, Accept, X-Requested-With');
-header('Access-Control-Max-Age: 3600');
-
-// Handle CORS preflight
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
-    http_response_code(204);
-    exit();
-}
-
 // Force JSON response for API routes
 $_SERVER['HTTP_ACCEPT'] = 'application/json';
 
