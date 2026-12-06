@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -20,6 +21,7 @@ export default {
     extend: {
       fontFamily: {
         nunito: ["Nunito", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -34,6 +36,7 @@ export default {
         "soft-peach": "hsl(var(--soft-peach))",
         "pink-pastel": "hsl(var(--pink-pastel))",
         lavender: "hsl(var(--lavender))",
+        "lavender-dark": "hsl(var(--lavender-dark))",
 
         // Division Colors
         wakahim: "hsl(var(--wakahim))",
@@ -180,5 +183,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

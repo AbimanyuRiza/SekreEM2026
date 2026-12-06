@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -13,6 +13,7 @@
     --soft-peach: 355 76% 86%;
     --pink-pastel: 326 43% 71%;
     --lavender: 320 30% 72%;
+    --lavender-dark: 280 35% 48%;
     
     /* Division Colors */
     --wakahim: 45 90% 75%;
@@ -248,6 +249,10 @@
   
   .text-lavender {
     color: hsl(var(--lavender));
+  }
+
+  .text-lavender-dark {
+    color: hsl(var(--lavender-dark));
   }
   
   .text-soft-peach {
