@@ -24,12 +24,15 @@ class ProkerController extends Controller
     ];
 
     /**
-     * Resolve whether an authenticated email holds calendar-wide admin rights (Ketum & Waketum).
+     * Resolve whether an authenticated email holds calendar-wide admin rights (Super Admin, Ketum, Waketum).
      */
     private function isCalendarAdmin(string $email): bool
     {
         $lower = strtolower(trim($email));
-        return str_contains($lower, 'ketum') || str_contains($lower, 'admin');
+
+        return $lower === 'emailkomp@em.uns.ac.id'
+            || str_contains($lower, 'ketum')
+            || str_contains($lower, 'admin');
     }
 
     /**
