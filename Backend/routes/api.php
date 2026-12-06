@@ -1,21 +1,44 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProkerController;
-// Route Login HARUS di sini (Tanpa middleware auth)
-Route::post('/login', [AuthController::class, 'login']);
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 
-// Route yang butuh token (Baru pakai auth:sanctum)
+// Public health check for verifying database connectivity (e.g., after migrating to Neon)
+Route::get('/health', function () {
+    try {
+        DB::select('select 1');
+
+        return response()->json([
+            'status' => 'ok',
+            'database' => 'connected',
+            'driver' => config('database.default'),
+        ]);
+    } catch (\Throwable $e) {
+        Log::error('Database health check failed', [
+            'driver' => config('database.default'),
+            'error' => $e->getMessage(),
+        ]);
+
+        return response()->json([
+            'status' => 'error',
+            'database' => 'disconnected',
+        ], 503);
+    }
+})->middleware('throttle:30,1');
+
+// Public login endpoint with brute-force rate limiting (10 attempts/minute)
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// Protected endpoints using Sanctum Bearer Token
 Route::middleware('auth:sanctum')->group(function () {
-    Route::apiResource('prokers', ProkerController::class);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', function (Request $request) {
-        return $request->user();
+        return response()->json($request->user());
     });
-    Route::get('/prokers', [ProkerController::class, 'index']);
-Route::post('/prokers', [ProkerController::class, 'store']);
-Route::put('/prokers/{id}', [ProkerController::class, 'update']);
-Route::delete('/prokers/{id}', [ProkerController::class, 'destroy']);
+
+    Route::apiResource('prokers', ProkerController::class);
 });

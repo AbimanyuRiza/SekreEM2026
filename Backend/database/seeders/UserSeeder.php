@@ -2,88 +2,49 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class UserSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * Set SEED_USER_PASSWORD_SUFFIX in .env before running this seeder
+     * (password generated per division: "<slug>_<SEED_USER_PASSWORD_SUFFIX>").
      */
     public function run(): void
     {
-        // Daftar user lengkap sesuai request
-        $users = [
-            [
-                'name' => 'Ketua Umum',
-                'email' => 'ketum@em.uns.ac.id',
-                'password' => 'ketum_emailkompuns2026'
-            ],
-            [
-                'name' => 'Wakil Ketua Umum',
-                'email' => 'waketum@em.uns.ac.id',
-                'password' => 'waketum_emailkompuns2026'
-            ],
-            [
-                'name' => 'Sekretaris Umum',
-                'email' => 'sekum@em.uns.ac.id',
-                'password' => 'sekum_emailkompuns2026'
-            ],
-            [
-                'name' => 'Bendahara Umum',
-                'email' => 'bendum@em.uns.ac.id',
-                'password' => 'bendum_emailkompuns2026'
-            ],
-            [
-                'name' => 'Biro Personalia',
-                'email' => 'personalia@em.uns.ac.id',
-                'password' => 'personalia_emailkompuns2026'
-            ],
-            [
-                'name' => 'Ekonomi Kreatif',
-                'email' => 'ekraf@em.uns.ac.id',
-                'password' => 'ekraf_emailkompuns2026'
-            ],
-            [
-                'name' => 'PSDM',
-                'email' => 'psdm@em.uns.ac.id',
-                'password' => 'psdm_emailkompuns2026'
-            ],
-            [
-                'name' => 'Minat & Bakat',
-                'email' => 'mikat@em.uns.ac.id',
-                'password' => 'mikat_emailkompuns2026'
-            ],
-            [
-                'name' => 'Hubungan Masyarakat', // Note: Nama di array kamu tadi 'Hubungan Masyarakat', pastikan konsisten
-                'email' => 'humas@em.uns.ac.id',
-                'password' => 'humas_emailkompuns2026'
-            ],
-            [
-                'name' => 'Sosial Masyarakat',
-                'email' => 'sosma@em.uns.ac.id',
-                'password' => 'sosma_emailkompuns2026'
-            ],
-            [
-                'name' => 'Media & Informasi',
-                'email' => 'medinfo@em.uns.ac.id',
-                'password' => 'medinfo_emailkompuns2026'
-            ],
-            [
-                'name' => 'Riset & Data',
-                'email' => 'rnd@em.uns.ac.id',
-                'password' => 'rnd_emailkompuns2026'
-            ],
+        $passwordSuffix = (string) env('SEED_USER_PASSWORD_SUFFIX', '');
+        if ($passwordSuffix === '') {
+            throw new RuntimeException(
+                'SEED_USER_PASSWORD_SUFFIX belum diset di .env. Isi terlebih dahulu sebelum menjalankan UserSeeder.'
+            );
+        }
+
+        $divisions = [
+            ['slug' => 'ketum', 'name' => 'Ketua Umum'],
+            ['slug' => 'waketum', 'name' => 'Wakil Ketua Umum'],
+            ['slug' => 'sekum', 'name' => 'Sekretaris Umum'],
+            ['slug' => 'bendum', 'name' => 'Bendahara Umum'],
+            ['slug' => 'personalia', 'name' => 'Biro Personalia'],
+            ['slug' => 'ekraf', 'name' => 'Ekonomi Kreatif'],
+            ['slug' => 'psdm', 'name' => 'PSDM'],
+            ['slug' => 'mikat', 'name' => 'Minat & Bakat'],
+            ['slug' => 'humas', 'name' => 'Hubungan Masyarakat'],
+            ['slug' => 'sosma', 'name' => 'Sosial Masyarakat'],
+            ['slug' => 'medinfo', 'name' => 'Media & Informasi'],
+            ['slug' => 'rnd', 'name' => 'Riset & Data'],
         ];
 
-        // Looping insert data dengan aman
-        foreach ($users as $user) { 
+        foreach ($divisions as $division) {
             User::firstOrCreate(
-                ['email' => $user['email']], // Cek: Jika email ini ada, jangan error
+                ['email' => "{$division['slug']}@em.uns.ac.id"],
                 [
-                    'name' => $user['name'],
-                    'password' => Hash::make($user['password']), // Buat baru jika belum ada
+                    'name' => $division['name'],
+                    'password' => Hash::make("{$division['slug']}_{$passwordSuffix}"),
                 ]
             );
         }
